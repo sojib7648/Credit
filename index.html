@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>KFV CREDIT</title>
+  <style>
+    body { font-family: Arial; background:#f2f2f2; padding:20px }
+    .box { background:#fff; padding:20px; max-width:420px; margin:auto; border-radius:8px }
+    input, button { width:100%; padding:10px; margin:6px 0 }
+    button { background:#111; color:#fff; border:none; cursor:pointer }
+    h2, h3 { text-align:center }
+  </style>
+</head>
+<body>
+
+<div class="box" id="authBox">
+  <h2>KFV CREDIT</h2>
+
+  <h3>Register</h3>
+  <input id="rname" placeholder="Name">
+  <input id="remail" placeholder="Email">
+  <input id="rpass" type="password" placeholder="Password">
+  <button type="button" onclick="register()">Register</button>
+
+  <hr>
+
+  <h3>Login</h3>
+  <input id="lemail" placeholder="Email">
+  <input id="lpass" type="password" placeholder="Password">
+  <button type="button" onclick="login()">Login</button>
+</div>
+
+<div class="box" id="dashboard" style="display:none">
+  <h2>Dashboard</h2>
+  <p id="info"></p>
+
+  <h3>Admin Credit Control</h3>
+  <input id="ucode" placeholder="User Code">
+  <input id="amount" placeholder="+ / - Amount">
+  <button type="button" onclick="updateCredit()">Update Credit</button>
+
+  <button type="button" onclick="logout()">Logout</button>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("users")) || [];
+
+function generateCode(){
+  return "KFV-" + Math.random().toString(36).substr(2,6).toUpperCase();
+}
+
+function register(){
+  if(!rname.value || !remail.value || !rpass.value)
+    return alert("Fill all fields");
+
+  if(users.find(u=>u.email===remail.value))
+    return alert("Email already exists");
+
+  const user = {
+    name: rname.value,
+    email: remail.value,
+    pass: rpass.value,
+    credit: 0,
+    code: generateCode()
+  };
+
+  users.push(user);
+  localStorage.setItem("users", JSON.stringify(users));
+  alert("Registered Successfully!");
+}
+
+function login(){
+  const user = users.find(
+    u => u.email === lemail.value && u.pass === lpass.value
+  );
+  if(!user) return alert("Wrong login");
+
+  localStorage.setItem("currentUser", JSON.stringify(user));
+  showDashboard();
+}
+
+function showDashboard(){
+  const user = JSON.parse(localStorage.getItem("currentUser"));
+  authBox.style.display="none";
+  dashboard.style.display="block";
+
+  info.innerHTML = `
+    <b>Name:</b> ${user.name}<br>
+    <b>Credit:</b> ${user.credit}<br>
+    <b>Unique Code:</b> ${user.code}
+  `;
+}
+
+function updateCredit(){
+  const target = users.find(u => u.code === ucode.value);
+  if(!target) return alert("User not found");
+
+  target.credit += Number(amount.value);
+  localStorage.setItem("users", JSON.stringify(users));
+
+  const current = JSON.parse(localStorage.getItem("currentUser"));
+  if(current.email === target.email){
+    localStorage.setItem("currentUser", JSON.stringify(target));
+    showDashboard();
+  }
+
+  alert("Credit Updated");
+}
+
+function logout(){
+  localStorage.removeItem("currentUser");
+  location.reload();
+}
+
+if(localStorage.getItem("currentUser")){
+  showDashboard();
+}
+</script>
+
+</body>
+</html>
